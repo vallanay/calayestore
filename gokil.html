@@ -76,6 +76,23 @@ th{background:var(--bg);color:var(--mute);font-size:12px;text-transform:uppercas
   border:1px solid var(--line); background:var(--bg);
 }
 </style>
+<style>
+#jform details{border:1px solid #8885;border-radius:12px;padding:10px 12px;margin:8px 0}#jform summary{cursor:pointer;font-weight:700}
+#jform .jf{display:block;margin:8px 0;font-size:13px}#jform input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:4px}
+#jform input[type=color]{height:40px}#jform .jf img{max-width:90px;max-height:90px;border-radius:10px;margin-top:6px;display:block}
+.jsave{position:sticky;bottom:12px;margin-top:16px}.jsave button{width:100%}
+</style>
+<style>
+body{padding:16px}header{position:relative;background:linear-gradient(130deg,#8f0d26,#d61435);color:#fff;border-radius:24px;padding:22px;border:0}
+header h1,header small,#web-state-label{color:#fff!important}header .btn{background:#fff;color:#8f0d26}
+.nav-tabs{position:sticky;top:0;z-index:5;flex-wrap:nowrap;overflow-x:auto;background:var(--bg);padding:10px 0}.tab-btn{white-space:nowrap}
+#jform h3{margin:28px 0 8px}#jform details{background:var(--card);border-color:var(--line);box-shadow:var(--shadow)}#jform details details{box-shadow:none}
+#jform details[open]>summary{margin-bottom:8px;color:var(--acc)}#jform summary{padding:4px 0}
+.finder{border:1px dashed var(--acc);border-radius:12px;padding:12px;margin-bottom:12px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.thumbs figure{margin:0;text-align:center}.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;margin-bottom:4px}
+.up{display:block;font-size:12px;color:var(--mute);margin-bottom:10px}
+@media(max-width:700px){.grid-4{grid-template-columns:1fr 1fr!important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -128,6 +145,7 @@ th{background:var(--bg);color:var(--mute);font-size:12px;text-transform:uppercas
     <button class="tab-btn" onclick="window.setTab('coupons',this)">🎟️ Kupon Diskon</button>
     <button class="tab-btn" onclick="window.setTab('announcement',this)">📢 Pengumuman Banner</button>
     <button class="tab-btn" onclick="window.setTab('settings',this)">⚙️ Pengaturan Toko</button>
+    <button class="tab-btn" onclick="window.setTab('jasa',this)">🥤 Jasa Order & WiFi</button>
   </div>
 
   <main id="app"></main>
@@ -138,6 +156,7 @@ th{background:var(--bg);color:var(--mute);font-size:12px;text-transform:uppercas
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getFirestore, collection, onSnapshot, doc, setDoc, updateDoc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getStorage, ref as sref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAk3iZuyjIrexLN1UQ-HMW2CuwoOG2Ivhw",
@@ -207,6 +226,7 @@ onSnapshot(doc(db, "store", "config"), (docSnap) => {
   if (docSnap.exists()) {
     const data = docSnap.data();
     if (data.products) DB.products = data.products;
+    DB._ready = true; DB.jasaPhotos = data.jasaPhotos || {}; DB.jasaBrands = data.jasaBrands; DB.jasaWifi = data.jasaWifi; DB.jasaStatus = data.jasaStatus; DB.jasaAnnouncement = data.jasaAnnouncement;
     if (data.coupons) DB.coupons = data.coupons;
     if (data.settings) DB.settings = data.settings;
     if (data.announcement) DB.announcement = data.announcement;
@@ -228,7 +248,7 @@ async function saveToCloud() {
       settings: DB.settings,
       announcement: DB.announcement,
       maintenance: { ...defaultMaintenance, ...(DB.maintenance || {}) }
-    });
+    }, { merge: true });
     setTimeout(() => { isSyncing = false; }, 500);
   } catch(e) {
     isSyncing = false;
@@ -413,6 +433,337 @@ function setTab(tab, el) {
   renderTab();
 }
 
+const KK_OUTLETS = [
+  { id: 'kk-lmp', name: 'Lippo Mall Puri', addr: 'Lippo Mall Puri, Lantai Lower Ground Floor, Jl. Puri Indah Boulevard Blok U No. 1, Puri Indah, Jakarta Barat', lat: -6.1886, lng: 106.7393, open: true },
+  { id: 'kk-msc', name: 'Menara Standard Chartered', addr: 'Menara Standard Chartered, Lantai Ground Floor, Jl. Prof. DR. Satrio No.164 Setiabudi, Jakarta Selatan', lat: -6.2202, lng: 106.8226, open: true },
+  { id: 'kk-sbo', name: 'Setiabudi One', addr: 'Setiabudi One, Lantai 1 Unit B211, Jl. H. R. Rasuna Said, Setiabudi, Jakarta Selatan, 12920', lat: -6.2156, lng: 106.8300, open: true },
+  { id: 'kk-kokas', name: 'Kota Kasablanka', addr: 'Mall Kota Kasablanka (The Common Unit GF-FSG 07) Jl. Casablanca No.88, Menteng Dalam, Kec. Tebet, Jakarta Selatan', lat: -6.2244, lng: 106.8427, open: true },
+  { id: 'kk-tst', name: 'Tempo Scan Tower', addr: 'Tempo Scan Tower, Lantai Basement Jl. H. R. Rasuna Said No.Kav 3-4, Setiabudi, Jakarta Selatan, 12950', lat: -6.2279, lng: 106.8336, open: true },
+  { id: 'kk-mk', name: 'Menara Karya', addr: 'Menara Karya, Lantai Basement Unit F Jl. H. R. Rasuna Said, Kuningan Timur, Jakarta Selatan, 12950', lat: -6.2290, lng: 106.8322, open: true },
+  { id: 'kk-mhc', name: 'Mangkuluhur City (HANA)', addr: 'Mangkuluhur City (Hana Bank) Jl. Jend. Gatot Subroto Kav. 1-3, Karet Semanggi, Jakarta Selatan, 12930', lat: -6.2216, lng: 106.8141, open: true },
+  { id: 'kk-gi', name: 'Central Grand Indonesia 2nd Floor', addr: 'Central Grand Indonesia 2nd Floor (East Mall), Jl. M.H. Thamrin No.1, Kb. Melati, Kec. Menteng, Jakarta Pusat', lat: -6.1950, lng: 106.8213, open: true },
+  { id: 'kk-sky', name: 'Skyline Building', addr: 'Skyline Building, Lantai 1, Jl. M.H. Thamrin No.9, Jakarta Pusat, 12920', lat: -6.1873, lng: 106.8239, open: true },
+  { id: 'kk-cimb', name: 'Graha CIMB Niaga', addr: 'Graha CIMB Niaga, Lantai Ground Floor, SCBD, Jl. Jend. Sudirman Kav. 58, Karet Semanggi', lat: -6.2252, lng: 106.8091, open: true },
+  { id: 'kk-mh', name: 'Mayapada Hospital', addr: 'Mayapada Hospital, Lantai Ground Floor, Jl. Lebak Bulus I Kav. 29, Cilandak Barat, Jakarta Selatan, 12440', lat: -6.2981, lng: 106.7848, open: true },
+  { id: 'kk-pa', name: 'Plaza Atrium', addr: 'Plaza Atrium, Lantai Ground Floor, Jl. Senen Raya, Senen, Jakarta Pusat, 10410', lat: -6.1763, lng: 106.8427, open: true },
+  { id: 'kk-sms', name: 'Summarecon Mall Serpong', addr: 'Summarecon Mall Serpong, Lantai Ground Floor, Jl. Boulevard Raya Gading Serpong, Tangerang, 15810', lat: -6.2400, lng: 106.6288, open: true },
+  { id: 'kk-kbc', name: 'Kalibata City', addr: 'Apartemen Kalibata City, Lantai Ground Floor, Jl. Raya Kalibata No.1, Pancoran, Jakarta Selatan', lat: -6.2564, lng: 106.8551, open: true },
+  { id: 'kk-amb', name: 'Mall Ambassador', addr: 'Mall Ambassador, Lantai 4, Jl. Prof. DR. Satrio No.65, Setiabudi, Jakarta Selatan', lat: -6.2241, lng: 106.8271, open: true }
+];
+
+const DEFAULT_KK_MENU = [
+  { id: 'kk-pk-1', cat: 'Paket', isPaket: true, name: 'Choose Your Faves', sub: 'Isi: 4 Susu / Non Milk', price: 65000, desc: 'Paket hemat isi 4 pilihan minuman favorit susu atau non milk.', palette: ['#4b2818','#c58c52','#d8b58a','#8f5330'], variants: [{ id: 'reg', label: 'Regular · Less Sugar', price: 65000 }, { id: 'reg-n', label: 'Regular · Normal Sugar', price: 65000 }] },
+  { id: 'kk-pk-2', cat: 'Paket', isPaket: true, name: 'Pink Faves', sub: 'Isi: 2 Minuman Regular + 1 Food', price: 57000, desc: 'Kombo manis berisi 2 minuman regular dan 1 pilihan makanan.', palette: ['#b06c42','#6589b3','#d68a51','#e8c097'], variants: [{ id: 'reg', label: 'Regular Set', price: 57000 }] },
+  { id: 'kk-pk-3', cat: 'Paket', isPaket: true, name: 'Little Date Box', sub: 'Isi: 4 Minuman Regular', price: 68000, desc: 'Kotak hemat berisi 4 cup ukuran regular untuk dinikmati bersama.', palette: ['#6b88b4','#8e4e2a','#b87643','#7e5237'], variants: [{ id: 'reg', label: '4 Cup Regular', price: 68000 }] },
+  { id: 'kk-pk-4', cat: 'Paket', isPaket: true, name: 'Happy Squad', sub: 'Isi: 2 Minuman Regular + 1 Toast', price: 66000, desc: 'Cocok buat nongkrong berempat atau bareng teman kantor.', palette: ['#698e3d','#b58351','#a5703d','#421914'], variants: [{ id: 'reg', label: 'Combo Squad', price: 66000 }] },
+  { id: 'kk-pk-5', cat: 'Paket', isPaket: true, name: 'Lovely Combo', sub: 'Isi: 2 Minuman Regular + 1 Food', price: 58000, desc: 'Kombo favorit minuman + camilan dengan harga lebih hemat.', palette: ['#a86339','#d99b4c','#c18a5c','#7e9e4a'], variants: [{ id: 'reg', label: 'Regular Combo', price: 58000 }] },
+  { id: 'kk-pk-6', cat: 'Paket', isPaket: true, name: 'Sweet Trio', sub: 'Isi: 3 Minuman Large + 1 Regular', price: 69000, desc: 'Tiga cup ukuran besar untuk pencinta minuman manis.', palette: ['#b66b3a','#8f4b29','#be8857','#dcd2c7'], variants: [{ id: 'reg', label: 'Sweet Trio Set', price: 69000 }] },
+  { id: 'kk-pk-7', cat: 'Paket', isPaket: true, name: 'Tiga + Satu', sub: 'Isi: 3 Minuman Regular + 1 Toast', price: 66000, desc: 'Paket hemat tiga minuman plus satu pilihan camilan.', palette: ['#7aa33e','#c4955e','#ab6d42','#e07841'], variants: [{ id: 'reg', label: 'Set 3+1', price: 66000 }] },
+  { id: 'kk-pk-8', cat: 'Paket', isPaket: true, name: 'Saku Saku', sub: 'Isi: 4 Makanan Ringan', price: 42000, desc: 'Paket cookies dan snack untuk menemani kopimu.', palette: ['#b88f64','#8b5b3a','#a57249','#8e5c37'], variants: [{ id: 'reg', label: 'Box 4 Snack', price: 42000 }] },
+  { id: 'kk-pk-9', cat: 'Paket', isPaket: true, name: 'Trio Oats', sub: 'Isi: 4 Minuman Regular Oat', price: 62000, desc: 'Varian kopi dan minuman creamy dengan oat milk.', palette: ['#58749c','#2f3845','#c38451','#dcd6cf'], variants: [{ id: 'reg', label: 'Regular Oat', price: 62000 }] },
+  { id: 'kk-pk-10', cat: 'Paket', isPaket: true, name: 'Sweet Dates', sub: 'Isi: 2 Minuman + 2 Dessert', price: 55000, desc: 'Paket santai sore berisi dua minuman dan dua teman manis.', palette: ['#b68255','#6e3824','#3f2134','#59271e'], variants: [{ id: 'reg', label: 'Sweet Dates Set', price: 55000 }] },
+  { id: 'kk-pk-11', cat: 'Paket', isPaket: true, name: 'Paket Jumbo', sub: 'Isi: 2 Minuman Large + 2 Toast', price: 77000, desc: 'Porsi puas untuk berdua atau buat stok seharian.', palette: ['#2f3843','#c3834a','#b17242','#d8ab79'], variants: [{ id: 'reg', label: 'Large Set', price: 77000 }] },
+  { id: 'kk-pk-12', cat: 'Paket', isPaket: true, name: 'Frappe Feast', sub: 'Isi: 3 Minuman Frappe + 1 Food', price: 63000, desc: 'Kombinasi segar frappe blender dingin plus camilan.', palette: ['#be7b3a','#4d2b1f','#6c402c','#6b3f2b'], variants: [{ id: 'reg', label: 'Frappe Set', price: 63000 }] },
+  { id: 'kk-pk-13', cat: 'Paket', isPaket: true, name: 'Bundling Large', sub: 'Isi: 4 Minuman Large', price: 98000, desc: 'Empat cup large favorit dengan potongan harga paket.', palette: ['#b98556','#4c191a','#662849','#6b9e2c'], variants: [{ id: 'reg', label: '4 Cup Large', price: 98000 }] },
+  { id: 'kk-pk-14', cat: 'Paket', isPaket: true, name: 'Kenangan Snack Date', sub: 'Isi: Toast & Cake Pilihan', price: 45000, desc: 'Pilihan camilan toast panggang renyah dan kue manis.', palette: ['#5c3b28','#d99142','#c88446','#d47e7e'], variants: [{ id: 'reg', label: 'Snack Box', price: 45000 }] },
+  { id: 'kk-pk-15', cat: 'Paket', isPaket: true, name: 'Solo Treats', sub: 'Isi: 2 Regular + 2 Special', price: 68000, desc: 'Paket edisi spesial untuk menemani aktivitasmu.', palette: ['#73b34f','#9473b8','#3a3a3d','#c69054'], variants: [{ id: 'reg', label: 'Regular Set', price: 68000 }] },
+  { id: 'kk-pk-16', cat: 'Paket', isPaket: true, name: 'Two Hearts, Two Cups Reg', sub: 'Isi: 2 Minuman Regular', price: 36000, desc: 'Dua cup regular praktis buat berdua.', palette: ['#5f83a8','#c14e22','#b66b3a','#6d8f2f'], variants: [{ id: 'reg', label: '2 Cup Regular', price: 36000 }] },
+  { id: 'kk-pk-17', cat: 'Paket', isPaket: true, name: 'Triple Cup Regular', sub: 'Isi: 4 Minuman Favorit', price: 62000, desc: 'Aneka minuman kopi dan non-kopi dalam satu pesanan.', palette: ['#c58d53','#3d2218','#d86426','#9b79be'], variants: [{ id: 'reg', label: 'Regular Set', price: 62000 }] },
+  // Menu
+  { id: 'kk-m-1', cat: 'Minuman', name: 'Kopi Kenangan Mantan', sub: 'Tersedia · Es / Panas', price: 19000, strike: 22000, tint: '#c59260', icon: 'cup', desc: 'Espresso signature dengan susu segar dan gula aren pilihan.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 19000 }, { id: 'lrg-i', label: 'Large · Iced', price: 24000 }, { id: 'reg-h', label: 'Regular · Hot', price: 19000 }] },
+  { id: 'kk-m-2', cat: 'Minuman', name: 'Spanish Latte', sub: 'Tersedia · Es / Panas', price: 18500, strike: 21000, tint: '#bd8556', icon: 'cup', desc: 'Perpaduan espresso lembut dan susu kental manis creamy.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 18500 }, { id: 'lrg-i', label: 'Large · Iced', price: 23500 }] },
+  { id: 'kk-m-3', cat: 'Minuman', name: 'Creamy Aren Latte', sub: 'Tersedia · Es', price: 20000, strike: 23000, tint: '#a97248', icon: 'cup', desc: 'Latte ekstra creamy dengan aroma gula aren yang kuat.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 20000 }, { id: 'lrg-i', label: 'Large · Iced', price: 25000 }] },
+  { id: 'kk-m-4', cat: 'Minuman', name: 'Butterscotch Sea Salt Latte', sub: 'Tersedia · Es', price: 26000, strike: 29000, tint: '#d4b58f', icon: 'cup', desc: 'Manis gurih butterscotch dan foam sea salt yang lembut.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 26000 }, { id: 'lrg-i', label: 'Large · Iced', price: 31000 }] },
+  { id: 'kk-m-5', cat: 'Coffee', name: 'Americano', sub: 'Tersedia · Es / Panas', price: 17000, strike: 19000, tint: '#3d1c15', icon: 'cup', desc: 'Double shot espresso dengan air dingin atau panas menyegarkan.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 17000 }, { id: 'reg-h', label: 'Regular · Hot', price: 17000 }, { id: 'lrg-i', label: 'Large · Iced', price: 21000 }] },
+  { id: 'kk-m-6', cat: 'Non Coffee', name: 'Ori Thai Tea', sub: 'Tersedia · Es', price: 19000, strike: 22000, tint: '#d5753d', icon: 'cup', desc: 'Teh Thailand autentik dipadukan susu gurih manis.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 19000 }, { id: 'lrg-i', label: 'Large · Iced', price: 24000 }] },
+  { id: 'kk-m-7', cat: 'Non Coffee', name: 'Kenangan Milk Tea', sub: 'Tersedia · Es', price: 17500, strike: 20000, tint: '#c5957a', icon: 'cup', desc: 'Milk tea lembut khas Kopi Kenangan.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 17500 }, { id: 'lrg-i', label: 'Large · Iced', price: 22500 }] },
+  { id: 'kk-m-8', cat: 'Kenangan Frappe', name: 'Cafe Malt Latte', sub: 'Tersedia · Es', price: 23000, strike: 26000, tint: '#6f513b', icon: 'cup', desc: 'Kopi susu malt dengan rasa cokelat panggang yang kaya.', variants: [{ id: 'reg-i', label: 'Regular · Iced', price: 23000 }, { id: 'lrg-i', label: 'Large · Iced', price: 28000 }] },
+  { id: 'kk-m-9', cat: 'Kenangan Toast', name: 'Choco Melt Toast', sub: 'Tersedia · Hangat', price: 22000, tint: '#945834', icon: 'food', desc: 'Roti panggang garing isi cokelat lumer.', variants: [{ id: 'std', label: '1 Porsi Toast', price: 22000 }] },
+  { id: 'kk-m-10', cat: 'Food', name: 'Croissant Butter', sub: 'Tersedia · Hangat', price: 21000, tint: '#c68a44', icon: 'food', desc: 'Croissant berlapis mentega harum dan renyah.', variants: [{ id: 'std', label: '1 Pcs', price: 21000 }] }
+];
+
+function makeSimpleBrandMenu(prefix, items) {
+  return items.map(([id, cat, name, price, tint, icon, sub]) => ({
+    id: `${prefix}-${id}`, cat, name, sub: sub || 'Tersedia', price, tint, icon: icon || 'cup',
+    desc: `${name} — dipesan segar langsung dari outlet.`,
+    variants: [{ id: 'reg', label: 'Regular · Iced', price }, { id: 'lrg', label: 'Large · Iced', price: price + 5000 }]
+  }));
+}
+
+const DEFAULT_JASA_BRANDS = [
+  {
+    id: 'kopi-kenangan', name: 'Kopi Kenangan', short: 'KK', color: '#9f1224',
+    tint: 'rgba(255, 224, 236, .66)', tintDark: 'rgba(130, 32, 62, .38)',
+    totalOutlets: 1417,
+    announcement: 'Harga Kopi Kenangan yang muncul di web adalah harga satuan, beli lebih dari 1 menu bisa dapat potongan harga ya!',
+    rules: [
+      'Pesanan diambil sendiri (self pick-up) di outlet yang kamu pilih.',
+      'Pastikan nama outlet & detail rasa (gula / es) sudah sesuai sebelum kirim ke WhatsApp.',
+      'Harga sudah termasuk biaya layanan jasa order.',
+      'Menu yang tidak tampil di outlet biasanya sedang kosong, silakan coba outlet lain.'
+    ],
+    outlets: KK_OUTLETS,
+    menu: DEFAULT_KK_MENU
+  },
+  {
+    id: 'tomoro', name: 'Tomoro', short: 'TOMORO', color: '#e65b1c',
+    tint: 'rgba(232, 226, 255, .66)', tintDark: 'rgba(84, 58, 128, .38)',
+    totalOutlets: 420,
+    announcement: 'Tersedia promo paket hemat Tomoro Coffee setiap hari!',
+    rules: ['Pesanan diambil sendiri di outlet Tomoro pilihanmu.', 'Harga bisa berbeda tipis antar outlet.', 'Tulis level es/gula pada kolom catatan.'],
+    outlets: [
+      { id: 'tm-gi', name: 'Tomoro Grand Indonesia', addr: 'Grand Indonesia West Mall LG Floor, Jakarta Pusat', lat: -6.1950, lng: 106.8200, open: true },
+      { id: 'tm-scbd', name: 'Tomoro SCBD Park', addr: 'SCBD Lot 6, Jl. Jend. Sudirman, Jakarta Selatan', lat: -6.2248, lng: 106.8099, open: true },
+      { id: 'tm-cp', name: 'Tomoro Central Park', addr: 'Central Park Mall LG Floor, Jakarta Barat', lat: -6.1774, lng: 106.7907, open: true },
+      { id: 'tm-malioboro', name: 'Tomoro Malioboro', addr: 'Jl. Malioboro No.45, Yogyakarta', lat: -7.7926, lng: 110.3658, open: true }
+    ],
+    menu: makeSimpleBrandMenu('tm', [
+      ['1', 'Minuman', 'Tomoro Aren Latte', 18000, '#c78c56', 'cup'],
+      ['2', 'Coffee', 'Caffe Latte', 20000, '#b98b66', 'cup'],
+      ['3', 'Coffee', 'Caffe Americano', 15000, '#3a1f16', 'cup'],
+      ['4', 'Non Coffee', 'Matcha Latte', 22000, '#729c46', 'cup']
+    ])
+  },
+  {
+    id: 'janji-jiwa', name: 'Janji Jiwa', short: 'JIWA', color: '#cc2936',
+    tint: 'rgba(216, 247, 238, .66)', tintDark: 'rgba(28, 102, 88, .36)',
+    totalOutlets: 650,
+    announcement: 'Tersedia kombo Kopi Janji Jiwa & Jiwa Toast hangat.',
+    rules: ['Pesanan pick-up sesuai kode antrean dari admin.', 'Pastikan varian topping/toast sudah tepat.'],
+    outlets: [
+      { id: 'jj-kn', name: 'Janji Jiwa Kuningan City', addr: 'Kuningan City Mall LG Floor, Jakarta Selatan', lat: -6.2243, lng: 106.8286, open: true },
+      { id: 'jj-pi', name: 'Janji Jiwa Pondok Indah', addr: 'Jl. Metro Pondok Indah, Jakarta Selatan', lat: -6.2654, lng: 106.7841, open: true },
+      { id: 'jj-yk', name: 'Janji Jiwa Gejayan', addr: 'Jl. Affandi No.12, Sleman, Yogyakarta', lat: -7.7720, lng: 110.3895, open: true }
+    ],
+    menu: makeSimpleBrandMenu('jj', [
+      ['1', 'Minuman', 'Es Kopi Susu', 18000, '#bc8656', 'cup'],
+      ['2', 'Coffee', 'Kopi Soklat', 20000, '#6a402c', 'cup'],
+      ['3', 'Toast', 'Egg & Cheese Toast', 26000, '#d99848', 'food']
+    ])
+  },
+  {
+    id: 'fore', name: 'Fore', short: 'fore', color: '#1b6d4a',
+    tint: 'rgba(255, 244, 212, .68)', tintDark: 'rgba(116, 92, 34, .36)',
+    totalOutlets: 240,
+    announcement: 'Gula aren asli & oat milk tersedia di semua outlet Fore.',
+    rules: ['Ambil pesanan sesuai nomor order yang dikirimkan admin via WhatsApp.', 'Harga sudah termasuk biaya layanan.'],
+    outlets: [
+      { id: 'fr-ps', name: 'Fore Plaza Senayan', addr: 'Plaza Senayan B1, Jakarta Pusat', lat: -6.2255, lng: 106.7988, open: true },
+      { id: 'fr-km', name: 'Fore Kemang', addr: 'Jl. Kemang Raya No.19, Jakarta Selatan', lat: -6.2602, lng: 106.8142, open: true },
+      { id: 'fr-yk', name: 'Fore Jalan Magelang', addr: 'Jl. Magelang Km 5, Yogyakarta', lat: -7.7562, lng: 110.3621, open: true }
+    ],
+    menu: makeSimpleBrandMenu('fr', [
+      ['1', 'Minuman', 'Aren Latte', 26000, '#b57b4a', 'cup'],
+      ['2', 'Minuman', 'Butterscotch Sea Salt Latte', 29000, '#caa67a', 'cup'],
+      ['3', 'Coffee', 'Pandan Latte', 28000, '#6f9f63', 'cup'],
+      ['4', 'Non Coffee', 'Matcha Green Tea', 29000, '#5a8f3d', 'cup']
+    ])
+  },
+  {
+    id: 'chagee', name: 'CHAGEE', short: 'CHAGEE', color: '#b5142b',
+    tint: 'rgba(255, 224, 232, .66)', tintDark: 'rgba(128, 34, 52, .38)',
+    totalOutlets: 18,
+    announcement: 'Fresh milk tea premium khas CHAGEE tersedia di outlet terpilih.',
+    rules: ['Pilih level gula dan es sesuai selera.', 'Antrean menyesuaikan jam ramai outlet.'],
+    outlets: [
+      { id: 'cg-pik', name: 'CHAGEE PIK Avenue', addr: 'PIK Avenue Ground Floor, Jakarta Utara', lat: -6.1095, lng: 106.7405, open: true },
+      { id: 'cg-gi', name: 'CHAGEE Grand Indonesia', addr: 'Grand Indonesia East Mall, Jakarta Pusat', lat: -6.1951, lng: 106.8216, open: true }
+    ],
+    menu: makeSimpleBrandMenu('cg', [
+      ['1', 'Minuman', 'BO·YA Jasmine Green Milk Tea', 38000, '#c8d6a8', 'cup'],
+      ['2', 'Minuman', 'Da Hong Pao Milk Tea', 40000, '#b78962', 'cup'],
+      ['3', 'Non Coffee', 'White Peach Oolong Milk Tea', 39000, '#e5b2a0', 'cup']
+    ])
+  },
+  {
+    id: 'chatime', name: 'Chatime', short: 'Chatime', color: '#5c2d91',
+    tint: 'rgba(228, 228, 255, .66)', tintDark: 'rgba(72, 48, 128, .38)',
+    totalOutlets: 400,
+    announcement: 'Topping pearl, pudding, atau coconut jelly bisa ditulis di catatan.',
+    rules: ['Topping tambahan akan dikonfirmasi totalnya oleh admin via WhatsApp.'],
+    outlets: [
+      { id: 'ct-ta', name: 'Chatime Taman Anggrek', addr: 'Mall Taman Anggrek Lt. 2, Jakarta Barat', lat: -6.1785, lng: 106.7924, open: true },
+      { id: 'ct-bl', name: 'Chatime Blok M Plaza', addr: 'Blok M Plaza Lt. LG, Jakarta Selatan', lat: -6.2446, lng: 106.7981, open: true }
+    ],
+    menu: makeSimpleBrandMenu('ct', [
+      ['1', 'Minuman', 'Chatime Milk Tea + Pearl', 26000, '#c39773', 'cup'],
+      ['2', 'Minuman', 'Hazelnut Chocolate Milk Tea', 28000, '#784830', 'cup'],
+      ['3', 'Non Coffee', 'Matcha Mousse', 29000, '#7aa14a', 'cup']
+    ])
+  },
+  {
+    id: 'mixue', name: 'Mixue', short: 'MIXUE', color: '#e60023',
+    tint: 'rgba(218, 248, 238, .66)', tintDark: 'rgba(30, 102, 82, .36)',
+    totalOutlets: 900,
+    announcement: 'Es krim & fruit tea segar Mixue, pesan praktis tanpa antre.',
+    rules: ['Menu es krim disarankan langsung diambil begitu status siap.'],
+    outlets: [
+      { id: 'mx-tb', name: 'Mixue Tebet Barat', addr: 'Jl. Tebet Barat Dalam Raya, Jakarta Selatan', lat: -6.2367, lng: 106.8492, open: true },
+      { id: 'mx-dp', name: 'Mixue Margonda Depok', addr: 'Jl. Margonda Raya No.22, Depok', lat: -6.3821, lng: 106.8279, open: true }
+    ],
+    menu: makeSimpleBrandMenu('mx', [
+      ['1', 'Minuman', 'Fresh-Squeezed Lemonade', 10000, '#e9c84d', 'cup'],
+      ['2', 'Minuman', 'Boba Sundae', 16000, '#bc8e60', 'cup'],
+      ['3', 'Non Coffee', 'Brown Sugar Pearl Milk Tea', 19000, '#a66e44', 'cup']
+    ])
+  },
+  {
+    id: 'starbucks', name: 'Starbucks', short: 'SBUX', color: '#006241',
+    tint: 'rgba(255, 242, 206, .68)', tintDark: 'rgba(110, 88, 30, .38)',
+    totalOutlets: 520,
+    announcement: 'Tersedia ukuran Tall, Grande, dan Venti (konfirmasi varian via catatan).',
+    rules: ['Harga dapat berbeda tergantung lokasi outlet/bandara.', 'Custom susu (oat/almond/soy) silakan tulis di kolom catatan.'],
+    outlets: [
+      { id: 'sb-gi', name: 'Starbucks Reserve Grand Indonesia', addr: 'Grand Indonesia West Mall GF, Jakarta Pusat', lat: -6.1950, lng: 106.8205, open: true },
+      { id: 'sb-sn', name: 'Starbucks Senayan City', addr: 'Senayan City GF, Jl. Asia Afrika, Jakarta Pusat', lat: -6.2271, lng: 106.7975, open: true }
+    ],
+    menu: makeSimpleBrandMenu('sb', [
+      ['1', 'Minuman', 'Caramel Macchiato', 55000, '#c69362', 'cup'],
+      ['2', 'Minuman', 'Asian Dolce Latte', 52000, '#b58458', 'cup'],
+      ['3', 'Coffee', 'Caffe Americano', 38000, '#361d14', 'cup'],
+      ['4', 'Non Coffee', 'Green Tea Latte', 52000, '#629346', 'cup']
+    ])
+  }
+];
+
+const DEFAULT_WIFI = [
+  { brand: 'Kopi Kenangan', short: 'KK', color: '#9f1224', ssid: 'kopikenangan', pass: 'KopiBikinSemangat@27' },
+  { brand: 'Tomoro', short: 'TOMORO', color: '#e65b1c', ssid: 'Tomoro Coffee', pass: 'TerimaKasih' },
+  { brand: 'Fore', short: 'fore', color: '#1b6d4a', ssid: 'Fore Guest', pass: 'Foreveryone' }
+];
+
+
+// ===== Editor Jasa Order =====
+let J = null, openKeys = new Set();
+const E = v => String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fixImg = u => {
+  u = String(u || '').trim();
+  try { const x = new URL(u).searchParams.get('imgurl'); if (x) return x; } catch {}
+  const d = u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?.*id=)([\w-]+)/);
+  return d ? `https://drive.google.com/thumbnail?id=${d[1]}&sz=w1000` : u;
+};
+const at = p => p.split('.').reduce((o, k) => o[k], J);
+const F = (p, k, label, type = 'text') => {
+  const v = at(p)[k];
+  return `<label class="jf">${label}<input type="${type}" data-p="${p}" data-k="${k}" value="${E(v)}">${k === 'img' || k === 'logo' ? (v ? `<img src="${E(v)}" alt="Gambar tidak bisa dibuka">` : '') : ''}</label>${k === 'img' || k === 'logo' ? `<label class="up">Unggah dari HP<input type="file" accept="image/*" data-up="${p}" data-k="${k}"></label>` : ''}`;
+};
+const box = (p, title, body, del = true) => `<details data-o="${p}" ${openKeys.has(p) ? 'open' : ''}><summary>${E(title || '(baru)')}</summary>${body}${del ? `<button class="btn del sm" data-del="${p}">Hapus</button>` : ''}</details>`;
+const skey = s => String(s || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+const gal = (q, m) => `<div class="jf">Foto produk<div class="thumbs">${(m.gallery || []).map((u, n) => `<figure><img src="${E(u)}" alt=""><button class="btn del sm" data-del="${q}.gallery.${n}">Hapus</button></figure>`).join('')}</div><label class="up">Tambah foto<input type="file" accept="image/*" multiple data-gal="${q}"></label></div>`;
+async function upload(file) {
+  if (file.size > 5e6) throw new Error('Ukuran foto maksimal 5 MB');
+  const r = sref(getStorage(app), `admin/${Date.now()}_${skey(file.name)}`);
+  await uploadBytes(r, file);
+  return getDownloadURL(r);
+}
+function addOutlet(i, o) {
+  const list = J.brands[i].outlets;
+  if (list.some(x => Math.abs(x.lat - o.lat) < 0.0005 && Math.abs(x.lng - o.lng) < 0.0005)) return 0;
+  list.push({ id: 'o' + Date.now().toString(36) + list.length, open: true, ...o });
+  return 1;
+}
+async function findOutlets(i, area) {
+  let pos;
+  if (area) {
+    const g = await (await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(area))).json();
+    if (!g[0]) throw new Error('Daerah tidak ditemukan');
+    pos = [+g[0].lat, +g[0].lon];
+  } else {
+    pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok([p.coords.latitude, p.coords.longitude]), () => no(new Error('Izin lokasi ditolak')), { timeout: 10000 }));
+  }
+  const name = J.brands[i].name.replace(/[^a-zA-Z0-9 ]/g, '.').trim();
+  if (!name) throw new Error('Isi nama tempat dulu');
+  const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(`[out:json][timeout:25];nwr["name"~"${name}",i](around:15000,${pos});out center 60;`));
+  if (!res.ok) throw new Error('Server peta sedang sibuk, coba lagi sebentar');
+  let n = 0;
+  for (const e of (await res.json()).elements) {
+    const t = e.tags || {}, lat = e.lat ?? e.center?.lat, lng = e.lon ?? e.center?.lon;
+    n += addOutlet(i, { name: t.branch ? `${t.name} ${t.branch}` : t.name, addr: t['addr:full'] || [t['addr:street'], t['addr:housenumber'], t['addr:city']].filter(Boolean).join(' '), lat, lng });
+  }
+  return n;
+}
+const addBtn = (p, t, label) => `<button class="btn sm" data-add="${p}" data-t="${t}">+ ${label}</button>`;
+function renderJasa(app, force) {
+  if (!force && document.getElementById('jform')) return;
+  if (!DB._ready) { app.innerHTML = '<div class="card">Memuat data toko...</div>'; return; }
+  const fresh = !J;
+  J = J || JSON.parse(JSON.stringify({
+    brands: DB.jasaBrands?.length ? DB.jasaBrands : DEFAULT_JASA_BRANDS,
+    wifi: Array.isArray(DB.jasaWifi) ? DB.jasaWifi : DEFAULT_WIFI,
+    cfg: { status: DB.jasaStatus || { isOpen: true, closedMessage: '' }, ann: DB.jasaAnnouncement || { text: '', active: true } }
+  }));
+  if (fresh) J.brands.forEach(b => (b.menu || []).forEach(m => { m.gallery = [...new Set([...(m.gallery || []), ...(DB.jasaPhotos?.[skey(m.id)] || [])])]; }));
+  const wifi = J.wifi.map((w, i) => { const p = `wifi.${i}`; return box(p, w.brand, F(p,'brand','Nama tempat') + F(p,'ssid','Nama WiFi') + F(p,'pass','Password')); }).join('');
+  const brands = J.brands.map((b, i) => {
+    const p = `brands.${i}`; b.outlets ||= []; b.menu ||= [];
+    const outlets = b.outlets.map((o, n) => { const q = `${p}.outlets.${n}`; return box(q, o.name, F(q,'name','Nama outlet') + F(q,'addr','Alamat outlet (opsional)') + F(q,'logo','Foto outlet / link gambar') +
+      `<label class="jf">Tempel link Google Maps (atau "lat,lng")<input data-maps="${q}"></label>` + F(q,'lat','Latitude','number') + F(q,'lng','Longitude','number') + F(q,'open','Buka','checkbox').replace('value=', o.open !== false ? 'checked value=' : 'value=')); }).join('');
+    const menu = b.menu.map((m, n) => { const q = `${p}.menu.${n}`; m.variants ||= [];
+      const vars = m.variants.map((v, x) => { const r = `${q}.variants.${x}`; return box(r, v.label, F(r,'label','Nama varian') + F(r,'price','Harga jual','number') + F(r,'stock','Stok tersedia','number') + F(r,'img','Foto varian / link gambar')); }).join('');
+      return box(q, m.name, F(q,'name','Nama menu') + F(q,'cat','Kategori') + F(q,'price','Harga dasar','number') + F(q,'stock','Stok menu (jika tanpa varian)','number') + F(q,'desc','Deskripsi') + F(q,'img','Foto menu / link gambar') + gal(q, m) + vars + addBtn(`${q}.variants`,'variant','Varian')); }).join('');
+    return box(p, b.name, F(p,'name','Nama tempat') + F(p,'short','Singkatan') + F(p,'color','Warna','color') + F(p,'logo','Link logo') + F(p,'announcement','Pengumuman') +
+      box(`${p}.outlets`, `Outlet & lokasi (${b.outlets.length})`, `<div class="finder"><b>Tambah outlet dari peta</b>
+        <label class="jf">Kota atau daerah (kosongkan untuk lokasi Anda)<input data-area="${i}" placeholder="Contoh: Surakarta"></label>
+        <button class="btn sm" data-find="${i}">Cari & tambahkan outlet</button>
+        <label class="jf">Atau tempel link panjang satu tempat dari Google Maps<input data-link="${i}"></label></div>` + outlets + addBtn(`${p}.outlets`,'outlet','Outlet'), false) +
+      box(`${p}.menu`, `Menu (${b.menu.length})`, menu + addBtn(`${p}.menu`,'menu','Menu'), false));
+  }).join('');
+  const chk = (p, k, l) => `<label class="jf"><input type="checkbox" data-p="${p}" data-k="${k}" ${at(p)[k] ? 'checked' : ''}> ${l}</label>`;
+  app.innerHTML = `<div id="jform">${chk('cfg.status','isOpen','Jasa order buka')}${F('cfg.status','closedMessage','Pesan saat tutup')}${F('cfg.ann','text','Pengumuman jasa order')}${chk('cfg.ann','active','Tampilkan pengumuman')}
+    <h3>Password WiFi</h3>${wifi}${addBtn('wifi','wifi','WiFi')}<h3>Tempat, outlet & menu</h3>${brands}${addBtn('brands','brand','Tempat')}
+    <div class="jsave"><button class="btn ok" id="jsave">Simpan ke website</button></div></div>`;
+  const f = document.getElementById('jform');
+  f.addEventListener('toggle', e => { const k = e.target.dataset.o; if (k) e.target.open ? openKeys.add(k) : openKeys.delete(k); }, true);
+  f.onchange = async e => {
+    const el = e.target, d = el.dataset;
+    if (d.up || d.gal) {
+      try {
+        showToast('Mengunggah foto...');
+        const urls = await Promise.all([...el.files].map(upload));
+        if (d.up) at(d.up)[d.k] = urls[0]; else (at(d.gal).gallery ||= []).push(...urls);
+        renderJasa(app, true); showToast('Foto terunggah. Jangan lupa simpan.');
+      } catch (err) { showToast('Gagal unggah: ' + err.message); }
+      return;
+    }
+    if (d.link) {
+      const c = el.value.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || el.value.match(/@(-?[\d.]+),(-?[\d.]+)/);
+      const nm = el.value.match(/\/place\/([^\/@]+)/);
+      if (!c || !nm) return showToast('Link tidak terbaca. Salin link panjang dari address bar.');
+      const n = addOutlet(+d.link, { name: decodeURIComponent(nm[1].replace(/\+/g, ' ')), addr: '', lat: +c[1], lng: +c[2] });
+      renderJasa(app, true); return showToast(n ? 'Outlet ditambahkan. Lengkapi alamat lalu simpan.' : 'Outlet itu sudah ada.');
+    }
+    if (d.maps) {
+      const c = el.value.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/) || el.value.match(/(-?\d+\.\d+),\s*(-?\d+\.\d+)/);
+      if (!c) return showToast('Koordinat tidak terbaca. Pakai link panjang dari address bar Google Maps.');
+      Object.assign(at(d.maps), { lat: +c[1], lng: +c[2] }); return renderJasa(app, true);
+    }
+    if (!d.p) return;
+    const img = d.k === 'img' || d.k === 'logo';
+    at(d.p)[d.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : +el.value) : img ? fixImg(el.value) : el.value;
+    if (img) renderJasa(app, true);
+  };
+  f.onclick = async e => {
+    const d = e.target.dataset, id = 'x' + Date.now().toString(36);
+    if (d.find) {
+      const i = +d.find, area = f.querySelector(`[data-area="${i}"]`).value.trim();
+      e.target.disabled = true; e.target.textContent = 'Mencari...';
+      try { const n = await findOutlets(i, area); renderJasa(app, true); showToast(n ? `${n} outlet ditambahkan. Cek lalu simpan.` : 'Tidak ada outlet baru di daerah itu.'); }
+      catch (err) { renderJasa(app, true); showToast(err.message); }
+    } else if (d.add) {
+      at(d.add).push({ wifi: { brand: '', ssid: '', pass: '' }, brand: { id, name: '', short: '', color: '#9f1224', outlets: [], menu: [], rules: [] }, outlet: { id, name: '', addr: '', logo: '', open: true }, menu: { id, name: '', cat: 'Minuman', price: 0, stock: 0, desc: '', img: '', variants: [] }, variant: { id, label: '', price: 0, stock: 0, img: '' } }[d.t]);
+      openKeys.add(`${d.add}.${at(d.add).length - 1}`); renderJasa(app, true);
+    } else if (d.del) {
+      if (e.target.textContent === 'Hapus') { e.target.textContent = 'Klik lagi untuk hapus'; return; }
+      const k = d.del.split('.'), i = +k.pop(); at(k.join('.')).splice(i, 1); openKeys.clear(); renderJasa(app, true);
+    } else if (e.target.id === 'jsave') {
+      try {
+        await setDoc(doc(db, 'store', 'config'), { jasaBrands: J.brands, jasaWifi: J.wifi, jasaStatus: J.cfg.status, jasaAnnouncement: J.cfg.ann }, { mergeFields: ['jasaBrands','jasaWifi','jasaStatus','jasaAnnouncement'] });
+        showToast('Tersimpan. Website sudah diperbarui.');
+      } catch (err) { showToast('Gagal menyimpan: ' + err.message); }
+    }
+  };
+}
+
 function renderTab() {
   const app = document.getElementById('app');
   if (!app) return;
@@ -422,6 +773,7 @@ function renderTab() {
   else if (currentTab === 'coupons') renderCoupons(app);
   else if (currentTab === 'announcement') renderAnnouncement(app);
   else if (currentTab === 'settings') renderSettings(app);
+  else if (currentTab === 'jasa') renderJasa(app);
 }
 
 function renderOrders(el) {
@@ -492,16 +844,29 @@ window.updateOrderStatus = async function(id, status) {
     if (status === 'SUCCESS') {
       const order = liveOrders.find(o => o.id === id);
       if (order && order.items) {
+        let jasaChanged = false;
         order.items.forEach(item => {
-          (DB.products || []).forEach(p => {
-            (p.variants || []).forEach(v => {
-              if (v.id === item.vid || (p.name === item.name && v.label === item.label)) {
-                v.stock = Math.max(0, (v.stock || 0) - item.qty);
-              }
+          if (item.mode === 'jasa') {
+            const brand = (DB.jasaBrands || []).find(b => b.id === item.brandId || b.name === item.brandName);
+            const menu = brand && (brand.menu || []).find(m => m.id === item.itemId || m.name === item.name);
+            if (menu) {
+              const variant = (menu.variants || []).find(v => v.id === item.vid || v.label === item.label);
+              if (variant && variant.stock != null) variant.stock = Math.max(0, Number(variant.stock) - Number(item.qty || 0));
+              else if (menu.stock != null) menu.stock = Math.max(0, Number(menu.stock) - Number(item.qty || 0));
+              jasaChanged = true;
+            }
+          } else {
+            (DB.products || []).forEach(p => {
+              (p.variants || []).forEach(v => {
+                if (v.id === item.vid || (p.name === item.name && v.label === item.label)) {
+                  v.stock = Math.max(0, (v.stock || 0) - item.qty);
+                }
+              });
             });
-          });
+          }
         });
         save();
+        if (jasaChanged) await setDoc(doc(db, 'store', 'config'), { jasaBrands: DB.jasaBrands || [] }, { merge: true });
       }
     }
     showToast('Status pesanan berhasil diperbarui!');
