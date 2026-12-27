@@ -2407,7 +2407,7 @@ window.directWA = function(itemId, varId) {
     return;
   }
   const v = (item.variants || []).find(x => x.id === varId) || { label: 'Regular', price: item.price };
-  const text = `Halo kak ${nm()} 👋\nAku mau pesan ya, ini invoicenya:\n\n🧾 *INVOICE PEMESANAN*\n━━━━━━━━━━━━━━\n🗓️ ${new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}\n\n🥤 *${b.name}*\n${item.name} (${v.label})\n1 × ${rp(v.price)}${jasaNote.trim() ? `\n📝 ${jasaNote.trim()}` : ''}\n\n📍 *Outlet*\n${outletAddress}\n${mapsUrl(outletAddress)}\n━━━━━━━━━━━━━━\n💰 *TOTAL: ${rp(v.price)}*\n\nMohon dicek ya kak, makasih 🎀`;
+  const text = `Halo kak ${nm()} 👋\nAku mau pesan ya, ini invoicenya:\n\n🧾 *INVOICE PEMESANAN*\n━━━━━━━━━━━━━━\n🗓️ ${new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}\n\n🥤 *${b.name}*\n${item.name} (${v.label})\n1 × ${rp(v.price)}${jasaNote.trim() ? `\n📝 ${jasaNote.trim()}` : ''}\n\n📍 *Outlet*\n${outletAddress}\n━━━━━━━━━━━━━━\n💰 *TOTAL: ${rp(v.price)}*\n\nMohon dicek ya kak, makasih 🎀`;
   window.open('https://wa.me/' + cleanWA(DB.settings.wa) + '?text=' + encodeURIComponent(text), '_blank');
 };
 
@@ -2604,7 +2604,7 @@ async function checkout() {
 
   const lines = items.map((x, n) => {
     const head = x.mode === 'jasa' ? `*${x.brandName}*\n` : '';
-    const outlet = x.mode === 'jasa' && (x.outletAddress || x.outletName) ? `\n📍 ${x.outletAddress || x.outletName}\n${mapsUrl(x.outletAddress || x.outletName)}` : '';
+    const outlet = x.mode === 'jasa' && (x.outletAddress || x.outletName) ? `\n📍 ${x.outletAddress || x.outletName}` : '';
     return `${n + 1}. ${head}${x.name} (${x.label})\n${x.qty} × ${rp(x.price)} = ${rp(x.price * x.qty)}${x.note ? `\n📝 ${x.note}` : ''}${outlet}`;
   }).join('\n\n');
   const text = `Halo kak ${nm()} 👋\nAku mau pesan ya, ini invoicenya:\n\n🧾 *INVOICE PEMESANAN*\n━━━━━━━━━━━━━━\nKode: *${code}*\n🗓️ ${dateStr}\n👤 ${name}\n📱 ${wa}\n━━━━━━━━━━━━━━\n${lines}\n━━━━━━━━━━━━━━${discount > 0 ? `\nSubtotal: ${rp(subtotal)}\nDiskon (${couponCode}): -${rp(discount)}` : ''}\n💰 *TOTAL: ${rp(total)}*\n💳 Bayar pakai: *${selectedPay}*\n\nMohon dicek ya kak, makasih 🎀`;
