@@ -8,6 +8,11 @@
 <meta property="og:title" content="Calaye Store - Premium Apps & Jasa Order">
 <meta property="og:description" content="Aplikasi premium dan jasa order, tinggal pilih. Pesan cepat dan aman lewat WhatsApp.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://calayee.my.id/">
+<meta property="og:image" content="https://calayee.my.id/calaye-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#d61435">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -71,7 +76,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
-  font-family:Figtree,-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,"Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font-family:Figtree,-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif,"Segoe UI Emoji","Noto Color Emoji";
   background:var(--bg);
   color:var(--ink);
   min-height:100vh;
@@ -94,7 +99,7 @@ body::before{
 }
 [data-theme="dark"]::before{opacity:.11}
 
-h1,h2,h3,.price,.brand{font-family:"Bricolage Grotesque",Figtree,"Segoe UI Emoji","Noto Color Emoji",sans-serif;letter-spacing:-.02em}
+h1,h2,h3,.price,.brand{font-family:"Bricolage Grotesque",Figtree,sans-serif,"Segoe UI Emoji","Noto Color Emoji";letter-spacing:-.02em}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -219,7 +224,7 @@ header{
   position:relative;overflow:hidden;
   width:58px;height:58px;border-radius:18px;
   display:grid;place-items:center;flex:none;color:#fff;
-  font:800 24px "Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+  font:800 24px "Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";
   background:linear-gradient(145deg, hsl(var(--h,350) 72% 52%), hsl(var(--h,350) 68% 36%));
   box-shadow:0 6px 18px -6px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.4);
   transition:transform .45s var(--spring);
@@ -384,13 +389,13 @@ button.jasa-strip-cell:hover{background:var(--glass-hover)}
   background:#fff;border:1px solid rgba(42,12,18,.08);
   box-shadow:0 6px 14px -8px rgba(0,0,0,.22);
   display:grid;place-items:center;padding:5px;text-align:center;
-  font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-weight:800;font-size:11px;line-height:1.1;
+  font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-weight:800;font-size:11px;line-height:1.1;
   color:var(--blc, #d61435);
 }
 .brand-logo img{width:100%;height:100%;object-fit:contain;border-radius:10px}
 .brand-logo.sm{width:40px;height:40px;border-radius:12px;font-size:9px;padding:3px}
 .brand-meta{flex:1;min-width:0}
-.brand-meta b{display:block;font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
+.brand-meta b{display:block;font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:15px;font-weight:800;color:var(--ink);line-height:1.2}
 .brand-meta small{display:block;font-size:11.5px;color:var(--mute);line-height:1.35;margin-top:2px}
 .brand-go{
   width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;
@@ -446,7 +451,7 @@ button.jasa-strip-cell:hover{background:var(--glass-hover)}
   position:absolute;top:14px;left:14px;font-size:11px;font-weight:800;
   color:var(--acc);background:var(--soft);padding:3px 9px;border-radius:99px;
 }
-.guide-card b{font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:16px;font-weight:800}
+.guide-card b{font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:16px;font-weight:800}
 .guide-card p{font-size:12.5px;color:var(--mute);line-height:1.5;max-width:300px}
 
 .tip-bar{display:flex;align-items:center;gap:13px;padding:14px 18px;border-radius:22px;margin-top:13px}
@@ -468,7 +473,7 @@ button.jasa-strip-cell:hover{background:var(--glass-hover)}
 .tb-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .tb-meta{min-width:0}
 .tb-meta small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tb-meta b{display:block;font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-meta b{display:block;font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-count{font-size:12px;font-weight:800;color:var(--mute);padding:6px 10px;border-radius:99px;background:var(--soft)}
 .tb-search{
   display:flex;align-items:center;gap:8px;flex:1.2;min-width:220px;
@@ -499,7 +504,7 @@ button.jasa-strip-cell:hover{background:var(--glass-hover)}
   transition:transform .38s var(--spring), background .3s var(--ease);
 }
 .outlet-card:hover{transform:translateY(-3px);background:var(--glass-hover)}
-.outlet-card b{display:block;font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:14.5px;line-height:1.25;margin-bottom:4px;color:var(--ink)}
+.outlet-card b{display:block;font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:14.5px;line-height:1.25;margin-bottom:4px;color:var(--ink)}
 .outlet-card p{font-size:11.5px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .outlet-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
 .status-tag{font-size:10px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:99px}
@@ -557,10 +562,10 @@ button.jasa-strip-cell:hover{background:var(--glass-hover)}
   display:inline-block;padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:800;
   background:linear-gradient(145deg, var(--acc-2), var(--acc));color:#fff;margin-bottom:5px;width:fit-content;
 }
-.menu-card h4{font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:14px;line-height:1.25;padding:0 4px;margin-bottom:3px;color:var(--ink)}
+.menu-card h4{font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:14px;line-height:1.25;padding:0 4px;margin-bottom:3px;color:var(--ink)}
 .menu-card .sub{font-size:11px;color:var(--mute);line-height:1.35;padding:0 4px;margin-bottom:6px;flex:1}
 .menu-price-row{display:flex;align-items:baseline;gap:6px;padding:0 4px;flex-wrap:wrap}
-.menu-price{font-family:"Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:15px;font-weight:800;color:var(--acc)}
+.menu-price{font-family:"Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";font-size:15px;font-weight:800;color:var(--acc)}
 .menu-strike{font-size:11px;color:var(--mute);text-decoration:line-through}
 
 /* Galeri Foto Produk (Firebase Storage + Firestore) */
@@ -877,7 +882,7 @@ body[data-theme="light"]{--bg:#fff3fb;--ink:#4a1735;--mute:#8a5a77;--acc:#c72c7a
 .shop-hero{text-align:center;padding:12px 0 18px}
 .shop-hero .banner{display:block;width:100%;height:auto;border-radius:22px}
 .shop-hero .avatar{position:relative;display:block;width:104px;height:104px;margin:-44px auto 0;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 10px 30px -10px var(--acc)}
-.shop-hero h1{font:800 clamp(28px,8vw,42px)/1.1 "Bricolage Grotesque","Segoe UI Emoji","Noto Color Emoji",sans-serif;margin:12px 0 8px}
+.shop-hero h1{font:800 clamp(28px,8vw,42px)/1.1 "Bricolage Grotesque",sans-serif,"Segoe UI Emoji","Noto Color Emoji";margin:12px 0 8px}
 .shop-hero p{color:var(--mute);max-width:42ch;margin:0 auto 14px;line-height:1.5}
 .hero-links{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.hero-links .btn{width:auto;text-decoration:none}
 </style>
@@ -891,7 +896,7 @@ body{overflow-x:hidden}img,iframe{max-width:100%}
 .btn,.chip,.mode-btn{min-height:42px}
 input,select,textarea{font-size:16px!important}
 .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
-.dock{bottom:max(12px,env(safe-area-inset-bottom,0px))}
+nav.dock{bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .shop-hero .banner{box-shadow:0 18px 40px -22px var(--acc)}
 .brand-card,.outlet-card,.menu-grid>*,.grid>*,.side-card{transition:transform .25s ease,box-shadow .25s ease}
 .to-top{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom,0px));width:46px;height:46px;border:0;border-radius:50%;background:var(--acc);color:#fff;font-size:20px;cursor:pointer;z-index:29;box-shadow:0 8px 22px -8px var(--acc);opacity:0;pointer-events:none;transition:opacity .25s}
@@ -944,6 +949,15 @@ input,select,textarea{font-size:16px!important}
 .ledak{animation:ledak .8s ease-out forwards}
 @keyframes ledak{to{transform:translate(var(--x),var(--y)) scale(1.5) rotate(60deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){#splash,.jatuh,.ledak{display:none}}
+</style>
+<style>
+.dock.buy>div{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center}
+.dock.buy .btn{flex:1 1 0;width:auto;padding-left:10px;padding-right:10px}
+body:has(.dock.buy) .wrap{padding-bottom:calc(260px + env(safe-area-inset-bottom,0px))}
+body:has(.dock.buy) .to-top{display:none}
+@media(max-width:520px){header{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}}
+body[data-theme="dark"] .shop-hero h1{background-image:linear-gradient(90deg,#ff8fb8,#ffd0e4,#b9a4ff,#ff8fb8)}
+body[data-theme="dark"] #splash,body[data-theme="dark"]~#splash{background:#1a080c}
 </style>
 </head>
 <body data-theme="light">
@@ -2010,10 +2024,9 @@ function jasaHomeView() {
       </div>
     </div>
 
-    <!-- Panduan Singkat 4 Langkah -->
+    <!-- Cara Pemesanan 4 Langkah -->
     <div class="guide-head">
-      <span class="guide-pill">Panduan singkat</span>
-      <h3>Empat langkah sampai kopimu siap.</h3>
+      <h3>Cara pemesanan</h3>
     </div>
     <div class="guide-grid">
       ${[
@@ -2346,7 +2359,7 @@ function findVar(vid) {
   if (cartMeta && cartMeta[vid] && cartMeta[vid].mode === 'jasa') {
     const m = cartMeta[vid];
     return {
-      p: { id: m.itemId, brandId: m.brandId || '', name: m.itemName, img: m.img || '', _mode: 'jasa', brandName: m.brandName, outletName: m.outletName, note: m.note || '' },
+      p: { id: m.itemId, brandId: m.brandId || '', name: m.itemName, img: m.img || '', _mode: 'jasa', brandName: m.brandName, outletName: m.outletName, outletAddress: m.outletAddress || '', note: m.note || '' },
       v: { id: vid, label: m.label, price: m.price, stock: m.stock == null ? 999 : m.stock }
     };
   }
@@ -2394,7 +2407,7 @@ window.directWA = function(itemId, varId) {
     return;
   }
   const v = (item.variants || []).find(x => x.id === varId) || { label: 'Regular', price: item.price };
-  const text = `Halo Admin ${nm()}, saya mau pesan:\nBrand: ${b.name}\nMenu: ${item.name} (${v.label})\nHarga: ${rp(v.price)}\nOutlet pilihan saya: ${outletAddress}\nLokasi Google Maps: ${mapsUrl(outletAddress)}${jasaNote.trim() ? `\nCatatan: ${jasaNote.trim()}` : ''}`;
+  const text = `Halo kak ${nm()} 👋\nAku mau pesan ya, ini invoicenya:\n\n🧾 *INVOICE PEMESANAN*\n━━━━━━━━━━━━━━\n🗓️ ${new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short' })}\n\n🥤 *${b.name}*\n${item.name} (${v.label})\n1 × ${rp(v.price)}${jasaNote.trim() ? `\n📝 ${jasaNote.trim()}` : ''}\n\n📍 *Outlet*\n${outletAddress}\n${mapsUrl(outletAddress)}\n━━━━━━━━━━━━━━\n💰 *TOTAL: ${rp(v.price)}*\n\nMohon dicek ya kak, makasih 🎀`;
   window.open('https://wa.me/' + cleanWA(DB.settings.wa) + '?text=' + encodeURIComponent(text), '_blank');
 };
 
@@ -2409,6 +2422,12 @@ window.addJasaToCart = function(itemId, varId) {
   const v = vs.find(x => x.id === varId) || vs[0];
   const stock = jasaVariantStock(item, v);
   if (stock < 1) return toast('Stok menu/varian sedang habis.');
+  if (!jasaManualOutletAddress.trim()) {
+    toast('Tulis atau tempel nama/alamat outlet pilihanmu terlebih dahulu.');
+    const f = document.getElementById('jasaManualOutletAddress');
+    f?.scrollIntoView({ behavior: 'smooth', block: 'center' }); f?.focus({ preventScroll: true });
+    return;
+  }
   const noteClean = jasaNote.trim();
   const noteKey = noteClean ? '_' + Array.from(noteClean).reduce((h, c) => ((h << 5) - h + c.charCodeAt(0)) | 0, 0).toString(36) : '';
   const outletKey = (jasaManualOutletAddress.trim() || 'manual').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0,40);
@@ -2583,15 +2602,12 @@ async function checkout() {
   const firstProductName = items.length > 0 ? items[0].name : 'Produk';
   const discountLine = discount > 0 ? `\nSubtotal: ${rp(subtotal)}\nDiskon (${couponCode}): -${rp(discount)}` : '';
 
-  const text = `.° Halo Admin ${nm()} ~ 🌿\n\n======================\nINVOICE PEMESANAN\n======================\n\n🗓️ Tanggal: ${dateStr}\n#${firstProductName}\nKode pemesanan: *${code}*\n☎ No wa: ${wa} (${name})\n\n── RINCIAN PESANAN ──\n` +
-    items.map(x => {
-      const head = x.mode === 'jasa'
-        ? `[Jasa Order · ${x.brandName}${x.outletName ? ` - ${x.outletName}` : ''}${x.outletAddress ? `\nAlamat outlet: ${x.outletAddress}\nGoogle Maps: ${mapsUrl(x.outletAddress)}` : ''}] `
-        : '';
-      const noteLn = x.note ? `\nCatatan: ${x.note}` : '';
-      return `› ${head}${x.name} (${x.label})\n${x.qty}× ${rp(x.price)} · ${rp(x.price * x.qty)}${noteLn}`;
-    }).join('\n') +
-    `\n\n----------------------${discountLine}\n📝 TOTAL: *${rp(total)}*\n----------------------\n\nMETODE PEMBAYARAN: ☑ *${selectedPay}*`;
+  const lines = items.map((x, n) => {
+    const head = x.mode === 'jasa' ? `*${x.brandName}*\n` : '';
+    const outlet = x.mode === 'jasa' && (x.outletAddress || x.outletName) ? `\n📍 ${x.outletAddress || x.outletName}\n${mapsUrl(x.outletAddress || x.outletName)}` : '';
+    return `${n + 1}. ${head}${x.name} (${x.label})\n${x.qty} × ${rp(x.price)} = ${rp(x.price * x.qty)}${x.note ? `\n📝 ${x.note}` : ''}${outlet}`;
+  }).join('\n\n');
+  const text = `Halo kak ${nm()} 👋\nAku mau pesan ya, ini invoicenya:\n\n🧾 *INVOICE PEMESANAN*\n━━━━━━━━━━━━━━\nKode: *${code}*\n🗓️ ${dateStr}\n👤 ${name}\n📱 ${wa}\n━━━━━━━━━━━━━━\n${lines}\n━━━━━━━━━━━━━━${discount > 0 ? `\nSubtotal: ${rp(subtotal)}\nDiskon (${couponCode}): -${rp(discount)}` : ''}\n💰 *TOTAL: ${rp(total)}*\n💳 Bayar pakai: *${selectedPay}*\n\nMohon dicek ya kak, makasih 🎀`;
 
   const url = 'https://wa.me/' + targetWA + '?text=' + encodeURIComponent(text);
 
